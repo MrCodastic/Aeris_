@@ -1,0 +1,23 @@
+<h2>Chat</h2>
+<input id="to" placeholder="Receiver User ID" /><br>
+<div id="log"></div>
+<input id="msg" placeholder="Message...">
+<button onclick="send()">Send</button>
+<script type="module">
+  import { supabase } from "./supabase.js";
+  let { data } = await supabase.auth.getUser();
+  if (!data.user) window.location.href = "index.html";
+  const uid = data.user.id;
+  async function send() {
+    const msg = msg.value, receiver = to.value;
+    if (!msg || !receiver) return;
+    await supabase.from("chat_messages").insert({ sender: uid, receiver, body: msg });
+    msg.value = "";
+  }
+  supabase.channel("chat")
+    .on("postgres_changes", { event: "INSERT", table: "chat_messages" }, ({ new: m }) => {
+      if (m.sender === uid || m.receiver === uid)
+        log.innerHTML += `<div>${m.body}</div>`;
+    })
+    .subscribe();
+</script>

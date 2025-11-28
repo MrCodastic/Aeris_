@@ -1,0 +1,17 @@
+<script type="module">
+  import { supabase } from "./supabase.js";
+
+  // Wait for Supabase to check session
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (!session) {
+    // Not logged in → redirect to hosted auth
+    window.location.href = "https://gjchiymzqutentsgkvxn.supabase.co/auth/login";
+  }
+  // If logged in, stay on dashboard
+
+  <button onclick="supabase.auth.signOut().then(()=>location.reload())">
+  Logout
+</button>
+
+</script>
